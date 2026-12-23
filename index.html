@@ -134,6 +134,36 @@
       color: var(--bone);
     }
 
+    /* Top-right actions: Book 1-on-1 (Calendly) + language switch */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .book-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      background: var(--red);
+      color: var(--bone);
+      border: 1px solid var(--red);
+      padding: 9px 16px;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .book-btn:hover {
+      background: var(--red-dark);
+      border-color: var(--red-dark);
+    }
+
     .nav-row {
       display: flex;
       gap: 10px;
@@ -699,9 +729,12 @@
             <div class="brand-author">Dragoș Dublea</div>
             <div class="brand-title" id="brand-title">JOCUL <span>SOCIAL</span></div>
           </div>
-          <div class="lang-switch" role="group" aria-label="Language switcher">
-            <button type="button" class="lang-btn active" id="btn-ro" onclick="setLang('ro')">RO</button>
-            <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+          <div class="top-actions">
+            <a class="book-btn" id="book-btn" href="https://calendly.com/dragosdublea/dragoshow" target="_blank" rel="noopener">Book 1-on-1</a>
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+              <button type="button" class="lang-btn active" id="btn-ro" onclick="setLang('ro')">RO</button>
+              <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+            </div>
           </div>
         </div>
         <div class="nav-row">
@@ -857,6 +890,9 @@
   <script>
     // Optional Formspree / webhook endpoint for funnel capture
     const LEAD_ENDPOINT = "";
+
+    // Google Sheets (Apps Script web app): every unlocked dossier is appended as a new row
+    const SHEETS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyHgMcfACcUDMEZspyBP10XHOIuH0z5fqVlp8qpia5yXf6VtLMUYMILm1pA2ILA9oHk/exec";
 
     let currentLang = "ro";
     let currentQ = 0;
@@ -1672,6 +1708,49 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         }).catch(() => {});
+      }
+
+      // Google Sheets via Apps Script web app.
+      // text/plain + no-cors avoids the CORS preflight that Apps Script does not answer.
+      // The same fields travel twice: as a JSON body (e.postData.contents) and in the
+      // query string (e.parameter), so any standard doPost handler can read them.
+      if (SHEETS_ENDPOINT) {
+        try {
+          const pct = k => Math.round((oceanScores[k] / 15) * 100);
+          const flat = {
+            timestamp: payload.createdAt,
+            createdAt: payload.createdAt,
+            lang: payload.lang,
+            name: payload.name,
+            email: payload.email,
+            role: payload.role,
+            arena: payload.arena,
+            archetypeKey: payload.archetypeKey,
+            archetypeName: payload.archetypeName,
+            O: oceanScores.O,
+            C: oceanScores.C,
+            E: oceanScores.E,
+            A: oceanScores.A,
+            N: oceanScores.N,
+            O_pct: pct("O"),
+            C_pct: pct("C"),
+            E_pct: pct("E"),
+            A_pct: pct("A"),
+            N_pct: pct("N"),
+            source: "jocul-social-test"
+          };
+          const qs = Object.keys(flat)
+            .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(flat[k]))
+            .join("&");
+          fetch(SHEETS_ENDPOINT + "?" + qs, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(Object.assign({}, flat, { oceanScores: payload.oceanScores }))
+          }).catch(() => {});
+        } catch (err) {
+          // Sheets sync fails silently, the visitor still gets the dossier
+        }
       }
 
       dossierUnlocked = true;
