@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOCUL SOCIAL / THE SOCIAL GAME - Dragoș Dublea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    /* Design tokens: strictly matte black, bone/cream, distressed editorial red */
+    :root {
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --surface-2: #181818;
+      --bone: #e8e2d5;
+      --muted: #a69f92;
+      --red: #c8281e;
+      --red-dark: #8f1b14;
+      --border: #2a2825;
+      --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--bone);
+      font-family: var(--font-serif);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle distressed paper/film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.045;
+      background-image: radial-gradient(var(--bone) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #070707;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-author {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 6vw, 48px);
+      letter-spacing: 3px;
+      line-height: 0.95;
+      color: var(--bone);
+      text-transform: uppercase;
+    }
+
+    .brand-title span {
+      color: var(--red);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 8px 14px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--red);
+      color: var(--bone);
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      color: var(--bone);
+      border-color: var(--red);
+      background: rgba(200, 40, 30, 0.16);
+    }
+
+    .archetype-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--bone);
+      border: 1px dashed var(--border);
+      padding: 6px 12px;
+      border-radius: 3px;
+      background: #0d0d0d;
+    }
+
+    .archetype-pill strong {
+      color: var(--red);
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 64px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 400;
+      color: var(--bone);
+    }
+
+    h2 {
+      font-size: clamp(28px, 4.5vw, 40px);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .lead-copy {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 680px;
+      margin-bottom: 22px;
+    }
+
+    .btn-red {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: var(--red);
+      color: var(--bone);
+      border: 1px solid var(--red);
+      padding: 13px 24px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-red:hover {
+      background: var(--red-dark);
+      border-color: var(--red-dark);
+    }
+
+    .btn-ghost {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--bone);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--bone);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 3vw, 25px);
+      line-height: 1.45;
+      color: var(--bone);
+      margin: 12px 0 24px;
+    }
+
+    .likert-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .likert-btn {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 15px 8px;
+      background: var(--surface-2);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .likert-btn:hover {
+      border-color: var(--red);
+      background: rgba(200, 40, 30, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .likert-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Archetype result */
+    .result-head {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+    }
+
+    .chaplin-box {
+      width: 112px;
+      height: 112px;
+      background: #0b0b0d;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .chaplin-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ocean-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .ocean-item {
+      display: grid;
+      grid-template-columns: 185px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .ocean-item {
+        grid-template-columns: 125px 1fr 42px;
+      }
+      .likert-grid {
+        gap: 6px;
+      }
+    }
+
+    .ocean-bar-bg {
+      height: 8px;
+      background: #080808;
+      border: 1px solid var(--border);
+    }
+
+    .ocean-bar-fill {
+      height: 100%;
+      background: var(--red);
+    }
+
+    /* Lead funnel gate */
+    .gate-card {
+      border: 1px solid var(--red);
+      background: #140b0b;
+      border-radius: 4px;
+      padding: 24px;
+      margin-top: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      background: #090909;
+      border: 1px solid var(--border);
+      color: var(--bone);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 3px;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    .consent-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .consent-row input {
+      margin-top: 3px;
+      accent-color: var(--red);
+    }
+
+    .report-section {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      margin-top: 20px;
+    }
+
+    .report-section.unlocked {
+      display: block;
+    }
+
+    .dossier-block {
+      border-left: 3px solid var(--red);
+      padding: 4px 0 4px 16px;
+      margin-bottom: 18px;
+    }
+
+    .dossier-block h4 {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+
+    .dossier-block p {
+      font-size: 16px;
+      color: var(--bone);
+    }
+
+    .status-banner {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--bone);
+      background: rgba(200, 40, 30, 0.16);
+      border: 1px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* 8-Bit L.A. Noire Game */
+    .noir-shell {
+      background: #070707;
+      border: 2px solid var(--bone);
+      box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 5px var(--border);
+      padding: 22px;
+      font-family: var(--font-mono);
+    }
+
+    .noir-hud {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .meters {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meter-val {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .noir-stage {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pixel-art {
+      font-size: 11px;
+      line-height: 1.22;
+      white-space: pre;
+      color: var(--bone);
+      overflow-x: auto;
+    }
+
+    .hint-box {
+      font-size: 11px;
+      color: var(--muted);
+      border-left: 2px solid var(--red);
+      padding-left: 10px;
+      max-width: 300px;
+    }
+
+    .noir-dialogue {
+      min-height: 92px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--bone);
+      margin-bottom: 18px;
+    }
+
+    .choices-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: #121212;
+      border: 1px solid var(--border);
+      color: var(--bone);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 14px 16px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--red);
+      background: rgba(200, 40, 30, 0.16);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .choice-key {
+      color: var(--red);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .verdict-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--red);
+      background: rgba(200, 40, 30, 0.1);
+      font-size: 13px;
+      display: none;
+    }
+
+    /* Footer & Modal */
+    footer {
+      border-top: 1px solid var(--border);
+      background: #070707;
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--red);
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .modal-card code {
+      display: block;
+      background: #080808;
+      border: 1px solid var(--border);
+      padding: 10px;
+      margin: 10px 0;
+      color: var(--bone);
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-inner">
+        <div class="top-bar">
+          <div class="brand-lockup">
+            <div class="brand-author">Dragoș Dublea</div>
+            <div class="brand-title" id="brand-title">JOCUL <span>SOCIAL</span></div>
+          </div>
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" id="btn-ro" onclick="setLang('ro')">RO</button>
+            <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+          </div>
+        </div>
+        <div class="nav-row">
+          <div class="nav-tabs">
+            <button type="button" class="tab-btn active" id="tab-btn-test" onclick="switchTab('test')"></button>
+            <button type="button" class="tab-btn" id="tab-btn-game" onclick="switchTab('game')"></button>
+          </div>
+          <div class="archetype-pill" id="header-archetype-pill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- TEST & ARCHETYPES PANEL -->
+      <section id="panel-test" class="panel active">
+        <div id="test-intro" class="card">
+          <div class="eyebrow" id="intro-eyebrow"></div>
+          <h2 id="intro-title"></h2>
+          <p class="lead-copy" id="intro-copy"></p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="button" class="btn-red" id="start-quiz-btn" onclick="startQuiz()"></button>
+            <button type="button" class="btn-ghost" id="preview-game-btn" onclick="switchTab('game')"></button>
+          </div>
+        </div>
+
+        <div id="test-quiz" class="card" style="display:none;">
+          <div class="progress-track">
+            <div class="progress-fill" id="quiz-progress"></div>
+          </div>
+          <div class="eyebrow" id="q-counter"></div>
+          <div class="question-text" id="q-text"></div>
+          <div class="likert-grid">
+            <button type="button" class="likert-btn" onclick="answerQuestion(1)">1</button>
+            <button type="button" class="likert-btn" onclick="answerQuestion(2)">2</button>
+            <button type="button" class="likert-btn" onclick="answerQuestion(3)">3</button>
+            <button type="button" class="likert-btn" onclick="answerQuestion(4)">4</button>
+            <button type="button" class="likert-btn" onclick="answerQuestion(5)">5</button>
+          </div>
+          <div class="likert-labels">
+            <span id="lbl-low"></span>
+            <span id="lbl-mid"></span>
+            <span id="lbl-high"></span>
+          </div>
+        </div>
+
+        <div id="test-result" class="card" style="display:none;">
+          <div class="result-head">
+            <div class="chaplin-box" id="res-chaplin"></div>
+            <div>
+              <div class="eyebrow" id="res-eyebrow"></div>
+              <h2 id="res-name"></h2>
+              <p id="res-short" style="color:var(--muted); font-size:16px;"></p>
+            </div>
+          </div>
+
+          <div class="ocean-list" id="ocean-bars"></div>
+
+          <div class="gate-card" id="lead-gate">
+            <div class="eyebrow" id="gate-eyebrow"></div>
+            <h3 id="gate-title" style="font-size:26px; margin-bottom:6px;"></h3>
+            <p id="gate-copy" style="color:var(--muted); font-size:14px; font-family:var(--font-mono);"></p>
+            <form id="lead-form" onsubmit="unlockDossier(event)">
+              <div class="form-grid">
+                <input type="text" class="field-input" id="lead-name" required>
+                <input type="email" class="field-input" id="lead-email" required>
+                <input type="text" class="field-input" id="lead-role" required>
+                <select class="field-select" id="lead-arena" required></select>
+              </div>
+              <label class="consent-row">
+                <input type="checkbox" id="lead-consent" required>
+                <span id="lead-consent-text"></span>
+              </label>
+              <button type="submit" class="btn-red" id="unlock-btn"></button>
+            </form>
+          </div>
+
+          <div class="report-section" id="full-dossier">
+            <div class="status-banner" id="share-banner"></div>
+            <div class="dossier-block">
+              <h4 id="lbl-kills"></h4>
+              <p id="res-kills"></p>
+            </div>
+            <div class="dossier-block">
+              <h4 id="lbl-shadows"></h4>
+              <p id="res-shadows"></p>
+            </div>
+            <div class="dossier-block">
+              <h4 id="lbl-reversal"></h4>
+              <p id="res-reversal"></p>
+            </div>
+            <div class="dossier-block">
+              <h4 id="lbl-chapters"></h4>
+              <p id="res-chapters"></p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+              <button type="button" class="btn-red" id="copy-summary-btn" onclick="copyResultSummary()"></button>
+              <button type="button" class="btn-ghost" id="to-game-btn" onclick="switchTab('game')"></button>
+              <button type="button" class="btn-ghost" id="retake-btn" onclick="resetQuiz()"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8-BIT L.A. NOIRE GAME PANEL -->
+      <section id="panel-game" class="panel">
+        <div class="noir-shell">
+          <div class="noir-hud">
+            <div id="noir-case-label"></div>
+            <div class="meters">
+              <div><span id="lbl-rep"></span> <span class="meter-val" id="hud-rep">50</span></div>
+              <div><span id="lbl-tension"></span> <span class="meter-val" id="hud-tension">20</span></div>
+              <div><span id="lbl-score"></span> <span class="meter-val" id="hud-score">0 / 0</span></div>
+            </div>
+          </div>
+
+          <div class="noir-stage">
+            <div class="pixel-art" id="noir-art"></div>
+            <div class="hint-box" id="noir-hint"></div>
+          </div>
+
+          <div class="noir-dialogue" id="noir-dialogue"></div>
+          <div class="choices-stack" id="noir-choices"></div>
+          <div class="verdict-box" id="noir-verdict"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <button type="button" class="btn-red" id="noir-next-btn" style="display:none;" onclick="nextScenario()"></button>
+            <button type="button" class="btn-ghost" id="noir-reset-btn" onclick="resetDeck()"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div id="footer-copy"></div>
+        <button type="button" class="btn-ghost" id="github-modal-btn" onclick="toggleGithubModal(true)"></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- GitHub Pages & Funnel Setup Modal -->
+  <div class="modal-backdrop" id="github-modal" onclick="if(event.target===this)toggleGithubModal(false)">
+    <div class="modal-card">
+      <div class="eyebrow">GITHUB PAGES + FUNNEL</div>
+      <h3 id="modal-title" style="font-size:24px; margin-bottom:8px;"></h3>
+      <p id="modal-body" style="color:var(--muted); margin-bottom:10px;"></p>
+      <code>const LEAD_ENDPOINT = "https://formspree.io/f/your_id";</code>
+      <p id="modal-note" style="color:var(--muted); margin-bottom:14px;"></p>
+      <button type="button" class="btn-red" id="modal-close-btn" onclick="toggleGithubModal(false)"></button>
+    </div>
+  </div>
+
+  <script>
+    // Optional Formspree / webhook endpoint for funnel capture
+    const LEAD_ENDPOINT = "";
+
+    let currentLang = "ro";
+    let currentQ = 0;
+    let oceanScores = { O: 0, C: 0, E: 0, A: 0, N: 0 };
+    let currentArchetypeKey = null;
+    let dossierUnlocked = false;
+
+    // 8-bit deck state (no repeats across rounds until deck is exhausted)
+    let deckQueue = [];
+    let deckIndex = 0;
+    let noirScore = 0;
+    let noirAnswered = 0;
+    let reputation = 50;
+    let tension = 20;
+    let typewriterTimer = null;
+
+    const I18N = {
+      ro: {
+        brandHtml: 'JOCUL <span>SOCIAL</span>',
+        tabTest: "1. Testul Big Five",
+        tabGame: "2. Arena 8-Bit (Noir)",
+        noArchetype: "Arhetip: necalculat",
+        archetypePrefix: "Arhetip",
+        introEyebrow: "Diagnostic Big Five (OCEAN)",
+        introTitle: "Ce tip de jucător ești în arenă?",
+        introCopy: "Un test rapid bazat pe modelul Big Five (OCEAN), tradus direct în arhetipurile, mișcările tale (kill shots), umbrele și reversal-urile din cartea Jocul Social.",
+        startQuiz: "Începe testul (15 întrebări)",
+        previewGame: "Intră direct în Arena 8-Bit",
+        qCounter: (i, n) => `Întrebarea ${i} din ${n}`,
+        low: "Dezacord total",
+        mid: "Neutru",
+        high: "Acord total",
+        resEyebrow: "Arhetipul tău de jucător",
+        gateEyebrow: "Funnel - Raport complet",
+        gateTitle: "Deblochează mișcările tale și dosarul complet",
+        gateCopy: "Primești gratuit: Kill Shots (mișcările tale), Umbrele, Reversal-ul și capitolele de recitit.",
+        namePlaceholder: "Prenume / Nume",
+        emailPlaceholder: "Email",
+        rolePlaceholder: "Ocupație / Rol (ex. Ops Manager)",
+        arenaOptions: [
+          ["", "Arena principală..."],
+          ["Corporate / Carieră", "Corporate / Carieră"],
+          ["Antreprenoriat / Business", "Antreprenoriat / Business"],
+          ["Școală / Facultate", "Școală / Facultate"],
+          ["Creativ / Media", "Creativ / Media"],
+          ["Altele", "Altele"]
+        ],
+        consent: "Sunt de acord să primesc raportul și notițe ocazionale legate de Jocul Social (fără spam).",
+        unlockBtn: "Arată raportul complet",
+        lblKills: "Kill Shots - Mișcările tale naturale",
+        lblShadows: "Umbre - Unde ești vulnerabil",
+        lblReversal: "Reversal - Capcana exactă",
+        lblChapters: "Capitole & Misiuni de recitit",
+        copySummary: "Copiază rezumatul",
+        copiedMsg: "Rezumatul a fost copiat în clipboard.",
+        toGame: "Testează în Arena 8-Bit",
+        retake: "Refă testul",
+        caseLabel: "DOSAR: JOCUL SOCIAL (FĂRĂ REPETĂRI)",
+        lblRep: "REPUTAȚIE:",
+        lblTension: "TENSIUNE:",
+        lblScore: "SCOR:",
+        nextScenario: "Următorul scenariu",
+        resetDeck: "Rundă nouă (amestecă pachetul)",
+        verdictOk: "VERDICT: MIȘCARE CURATĂ",
+        verdictBad: "VERDICT: COSTASCUNS",
+        deckDoneTitle: "PACHET FINALIZAT",
+        deckDoneBody: (s, t, r) => `Ai parcurs toate cele ${t} scenarii fără repetări. Scor: ${s}/${t}, Reputație finală: ${r}. Apasă pe Rundă nouă pentru un alt ciclu.`,
+        footerCopy: "Jocul Social © 2026 Dragoș Dublea. Singur, repede. Împreună, departe.",
+        githubBtn: "GitHub Pages & Funnel",
+        modalTitle: "Publicare pe GitHub Pages",
+        modalBody: "Urci acest fișier index.html într-un repository public, activezi Pages din branch-ul main și setezi opțional endpoint-ul Formspree:",
+        modalNote: "Datele rămân și în localStorage (jocul_social_leads) pentru export rapid.",
+        modalClose: "Închide",
+        oceanLabels: {
+          O: "Deschidere (O)",
+          C: "Conștiinciozitate (C)",
+          E: "Extraversie (E)",
+          A: "Agreabilitate (A)",
+          N: "Sensibilitate (N)"
+        }
+      },
+      en: {
+        brandHtml: 'THE <span>SOCIAL GAME</span>',
+        tabTest: "1. Big Five Test",
+        tabGame: "2. 8-Bit Arena (Noir)",
+        noArchetype: "Archetype: uncalculated",
+        archetypePrefix: "Archetype",
+        introEyebrow: "Big Five (OCEAN) Diagnostic",
+        introTitle: "What kind of player are you in the arena?",
+        introCopy: "A focused diagnostic grounded in Big Five (OCEAN), mapped straight into the archetypes, kill shots, shadows, and reversals from The Social Game.",
+        startQuiz: "Start test (15 questions)",
+        previewGame: "Enter 8-Bit Arena",
+        qCounter: (i, n) => `Question ${i} of ${n}`,
+        low: "Strongly disagree",
+        mid: "Neutral",
+        high: "Strongly agree",
+        resEyebrow: "Your player archetype",
+        gateEyebrow: "Funnel - Full Dossier",
+        gateTitle: "Unlock your moves and full survival dossier",
+        gateCopy: "Get instant access to Kill Shots, Shadows, Reversal, and exact chapters to reread.",
+        namePlaceholder: "First / Full Name",
+        emailPlaceholder: "Email",
+        rolePlaceholder: "Occupation / Role (e.g. Ops Manager)",
+        arenaOptions: [
+          ["", "Primary arena..."],
+          ["Corporate / Career", "Corporate / Career"],
+          ["Entrepreneurship", "Entrepreneurship"],
+          ["School / University", "School / University"],
+          ["Creative / Media", "Creative / Media"],
+          ["Other", "Other"]
+        ],
+        consent: "I agree to receive my result dossier and occasional notes about The Social Game (no spam).",
+        unlockBtn: "Unlock full report",
+        lblKills: "Kill Shots - Natural moves",
+        lblShadows: "Shadows - Vulnerabilities",
+        lblReversal: "Reversal - Exact trap",
+        lblChapters: "Chapters & Missions to reread",
+        copySummary: "Copy summary",
+        copiedMsg: "Summary copied to clipboard.",
+        toGame: "Test in 8-Bit Arena",
+        retake: "Retake test",
+        caseLabel: "CASE FILE: THE SOCIAL GAME (NO REPEATS)",
+        lblRep: "REPUTATION:",
+        lblTension: "TENSION:",
+        lblScore: "SCORE:",
+        nextScenario: "Next scenario",
+        resetDeck: "New round (reshuffle deck)",
+        verdictOk: "VERDICT: CLEAN MOVE",
+        verdictBad: "VERDICT: HIDDEN COST",
+        deckDoneTitle: "DECK CLEARED",
+        deckDoneBody: (s, t, r) => `You completed all ${t} scenarios with zero repeats. Score: ${s}/${t}, Final reputation: ${r}. Hit New round for another cycle.`,
+        footerCopy: "The Social Game © 2026 Dragoș Dublea. Fast alone. Far together.",
+        githubBtn: "GitHub Pages & Funnel",
+        modalTitle: "GitHub Pages Deployment",
+        modalBody: "Upload this index.html to a public repository, enable Pages on main, and optionally set your Formspree endpoint:",
+        modalNote: "Leads are also stored locally in localStorage (social_game_leads) for quick export.",
+        modalClose: "Close",
+        oceanLabels: {
+          O: "Openness (O)",
+          C: "Conscientiousness (C)",
+          E: "Extraversion (E)",
+          A: "Agreeableness (A)",
+          N: "Neuroticism (N)"
+        }
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        t: "O",
+        ro: "Când intru într-o cameră nouă, îmi place să observ regulile nescrise și să testez unghiuri sociale neobișnuite.",
+        en: "When I enter a new room, I like spotting unwritten rules and testing unusual social angles."
+      },
+      {
+        t: "O",
+        ro: "Mă plictisesc repede dacă joc același rol social prea mult timp, caut mereu idei și perspective noi.",
+        en: "I get bored playing the same social role for too long and actively look for new perspectives."
+      },
+      {
+        t: "O",
+        ro: "Pot înțelege ușor oameni din culturi sau medii complet diferite de al meu.",
+        en: "I can easily read people from cultures or backgrounds very different from my own."
+      },
+      {
+        t: "C",
+        ro: "Îmi pregătesc din timp mișcările importante în loc să improvizez la fața locului.",
+        en: "I prepare important moves ahead of time instead of improvising on the spot."
+      },
+      {
+        t: "C",
+        ro: "Țin evidența clară a promisiunilor, obligațiilor și rezultatelor din jurul meu.",
+        en: "I keep clear track of promises, obligations, and outcomes around me."
+      },
+      {
+        t: "C",
+        ro: "Chiar și când pierd, revin și îmi ajustez strategia.",
+        en: "Even when I lose, I come back and adjust my strategy."
+      },
+      {
+        t: "E",
+        ro: "Îmi încarc bateria discutând, negociind sau lucrând cu oameni.",
+        en: "I recharge my battery by talking, negotiating, or working with people."
+      },
+      {
+        t: "E",
+        ro: "Nu am o problemă să inițiez conversații cu străini sau persoane sus-puse.",
+        en: "I have no trouble opening conversations with strangers or senior figures."
+      },
+      {
+        t: "E",
+        ro: "Într-un grup, ajung frecvent să dau tonul discuției.",
+        en: "In a group, I often end up setting the tone of the room."
+      },
+      {
+        t: "A",
+        ro: "Ofer ajutor și informații chiar și fără să cer ceva imediat la schimb.",
+        en: "I offer help and information even without asking for something immediately in return."
+      },
+      {
+        t: "A",
+        ro: "Prefer să construiesc alianțe pe termen lung decât să câștig o dispută de moment.",
+        en: "I prefer building long-term alliances over winning a momentary argument."
+      },
+      {
+        t: "A",
+        ro: "Îmi pasă sincer de moralul și echilibrul celor din viața mea.",
+        en: "I genuinely care about the morale and balance of the people in my life."
+      },
+      {
+        t: "N",
+        ro: "Un conflict sau o critică publică mă macină mult timp după ce s-a încheiat.",
+        en: "Public criticism or conflict stays with me long after it ends."
+      },
+      {
+        t: "N",
+        ro: "Îmi fac frecvent scenarii negative despre ce cred ceilalți despre mine.",
+        en: "I often run negative scenarios about what others think of me."
+      },
+      {
+        t: "N",
+        ro: "Sub presiune, îmi este greu să nu iau lucrurile personal.",
+        en: "Under pressure, it is hard for me not to take things personally."
+      }
+    ];
+
+    const ARCHETYPES = {
+      strateg: {
+        ro: {
+          name: "Arhitectul",
+          short: "Construiești pânza în tăcere, cu planuri pe termen lung și disciplină.",
+          kills: "Cartografiezi structura de putere devreme, aplici Metoda SEBSE și folosești Playbook-ul ca pe o filmare de meci.",
+          shadows: "Relațiile pot părea prea calculate sau tranzacționale pentru oamenii din jur.",
+          reversal: "Când te bazezi doar pe strategie și ignori căldura umană, rămâi izolat în centru.",
+          chapters: "Capitolul 8 (Grădina ta socială), Capitolul 19 (Metoda SEBSE), Capitolul 21 (Playbook-ul)."
+        },
+        en: {
+          name: "The Architect",
+          short: "You build leverage quietly with long-horizon plans and discipline.",
+          kills: "Early power mapping, SEBSE conditioning, and treating opponent playbooks like game tape.",
+          shadows: "Relationships can feel overly calculated or transactional to others.",
+          reversal: "Relying purely on mechanics without warmth leaves you isolated at the center.",
+          chapters: "Chapter 8 (Your Social Garden), Chapter 19 (The SEBSE Method), Chapter 21 (The Playbook)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Architect">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M22 108c2-18 14-28 38-28s36 10 38 28" fill="#f4f1ea"/>
+          <path d="M46 80l14 26 14-26" fill="#0b0b0d"/>
+          <path d="M56 80h8l-2 15h-4z" fill="#c81e1e"/>
+          <path d="M36 96l12 12M84 96l-12 12" stroke="#0b0b0d" stroke-width="2"/>
+          <ellipse cx="60" cy="54" rx="17" ry="20" fill="#f4f1ea"/>
+          <path d="M45 48c4-3 9-3 12 0M63 48c4-3 8-3 12 0" stroke="#0b0b0d" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="52" cy="53" r="2.2" fill="#0b0b0d"/>
+          <circle cx="68" cy="53" r="2.2" fill="#0b0b0d"/>
+          <path d="M53 63c4-2.5 10-2.5 14 0" fill="#0b0b0d"/>
+          <path d="M55 70h10" stroke="#0b0b0d" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M35 38h50" stroke="#0b0b0d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M41 38c0-15 8-23 19-23s19 8 19 23" fill="#0b0b0d"/>
+          <path d="M41 35h38" stroke="#c81e1e" stroke-width="2.2"/>
+          <path d="M88 72l14 34M88 72l-10 34" stroke="#c81e1e" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="88" cy="72" r="3" fill="#f4f1ea" stroke="#c81e1e" stroke-width="1.5"/>
+          <path d="M88 75c-8 14-14 23-24 31" stroke="#c81e1e" stroke-width="1.3" stroke-dasharray="3 2"/>
+        </svg>`
+      },
+      conector: {
+        ro: {
+          name: "Conectorul",
+          short: "Îți extragi pârghia din proximitate, ritm și legături slabe bine întreținute.",
+          kills: "Raport instant, acces între arene diferite și capacitatea de a aduce oamenii potriviți la aceeași masă.",
+          shadows: "Supraextinderea, risipi energie în prea multe direcții și uiți ancora socială.",
+          reversal: "Când vrei să placi tuturor, pierzi respectul și devii o țintă pentru Takeri.",
+          chapters: "Capitolul 7 (Mușchiul social), Capitolul 11 (Cultivarea legăturilor), Capitolul 16 (Practici de socializare)."
+        },
+        en: {
+          name: "The Connector",
+          short: "You draw leverage from proximity, pacing, and well-tended weak ties.",
+          kills: "Rapid rapport, cross-arena access, and matching high-value players before anyone else.",
+          shadows: "Overextension, spreading thin across rooms, and neglecting your anchor circle.",
+          reversal: "Chasing universal approval erodes respect and invites Takers.",
+          chapters: "Chapter 7 (Social Muscle), Chapter 11 (Cultivating Ties), Chapter 16 (Social Practices)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Connector">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M20 108c3-17 15-27 40-27s37 10 40 27" fill="#f4f1ea"/>
+          <path d="M44 82l16 24 16-24" fill="#0b0b0d"/>
+          <path d="M51 86c5 5 13 5 18 0" stroke="#c81e1e" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="60" cy="54" rx="17" ry="20" fill="#f4f1ea"/>
+          <path d="M45 47c4-4 9-3 12 0M63 47c4-3 8-4 12 0" stroke="#0b0b0d" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="52" cy="53" r="2.2" fill="#0b0b0d"/>
+          <circle cx="68" cy="53" r="2.2" fill="#0b0b0d"/>
+          <path d="M53 63c4-2.5 10-2.5 14 0" fill="#0b0b0d"/>
+          <path d="M52 69c5 4 11 4 16 0" stroke="#0b0b0d" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M34 39h52" stroke="#0b0b0d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M42 39c0-15 8-23 18-23s18 8 18 23" fill="#0b0b0d"/>
+          <path d="M24 64v44" stroke="#f4f1ea" stroke-width="3" stroke-linecap="round"/>
+          <path d="M24 64c0-5 7-5 7 0" stroke="#c81e1e" stroke-width="2.4"/>
+          <path d="M31 64c16 14 35 18 61 12" stroke="#c81e1e" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <circle cx="92" cy="76" r="3" fill="#c81e1e"/>
+        </svg>`
+      },
+      cameleon: {
+        ro: {
+          name: "Cameleonul",
+          short: "Citești perspectivele rapid și îți adaptezi Personajul la Fereastra Overton.",
+          kills: "Trecerea din percepție în perspectivă, actoria de profunzime și comutarea curată între roluri.",
+          shadows: "Estomparea graniței dintre Jucător și Personaj, până nu mai știi cine ești fără mască.",
+          reversal: "Prea multe roluri pentru prea multe audiențe îți consumă moralul.",
+          chapters: "Capitolul 2 (Jucătorul nu este personajul), Capitolul 14 (Percepție vs. perspectivă), Capitolul 23 (Munca emoțională)."
+        },
+        en: {
+          name: "The Chameleon",
+          short: "You read perspectives quickly and tune your Character to the Overton window.",
+          kills: "Perspective shifts, deep acting, and disciplined role switching under pressure.",
+          shadows: "Blurring Player and Character until armor replaces your baseline self.",
+          reversal: "Too many masks for too many rooms drains morale and identity.",
+          chapters: "Chapter 2 (Player vs. Character), Chapter 14 (Perception vs. Perspective), Chapter 23 (Emotional Labor)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Chameleon">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M22 108c2-17 14-27 38-27s36 10 38 27" fill="#f4f1ea"/>
+          <path d="M55 81l5 25 5-25" fill="#c81e1e"/>
+          <path d="M36 35l48-8" stroke="#0b0b0d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M43 33c-2-15 6-22 16-23 10-1 18 5 21 19" fill="#0b0b0d"/>
+          <ellipse cx="56" cy="57" rx="17" ry="19" fill="#f4f1ea"/>
+          <path d="M42 52l10-3M62 49l10 3" stroke="#0b0b0d" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="48" cy="56" r="2.2" fill="#0b0b0d"/>
+          <circle cx="65" cy="56" r="2.2" fill="#0b0b0d"/>
+          <path d="M50 66c3.5-2 8.5-2 12 0" fill="#0b0b0d"/>
+          <ellipse cx="83" cy="64" rx="14" ry="16" fill="#0b0b0d" stroke="#f4f1ea" stroke-width="1.6"/>
+          <circle cx="79" cy="62" r="1.8" fill="#f4f1ea"/>
+          <circle cx="88" cy="62" r="1.8" fill="#c81e1e"/>
+          <path d="M77 71c4 3 8 3 12 0" stroke="#c81e1e" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M56 76c14 6 24 4 30-1" stroke="#c81e1e" stroke-width="2"/>
+        </svg>`
+      },
+      lup: {
+        ro: {
+          name: "Suveranul",
+          short: "Îți păstrezi capul limpede în ring și nu iei jocul personal.",
+          kills: "Reziliență ridicată, imunitate la panica mulțimii și execuție calmă.",
+          shadows: "Jocul prea solo și subestimarea legăturilor slabe.",
+          reversal: "Independența absolută te protejează în ring, dar te lasă fără pârghii când ai nevoie de echipă.",
+          chapters: "Capitolul 4 (Ancora ta socială), Capitolul 6 (Nu lua niciodată jocul personal), Capitolul 13 (Evită să se profite de tine)."
+        },
+        en: {
+          name: "The Sovereign",
+          short: "You keep your head inside the ring and refuse to take the game personally.",
+          kills: "High resilience, crowd-panic immunity, and calm execution.",
+          shadows: "Going solo too often and underinvesting in weak ties.",
+          reversal: "Total detachment protects you in a fight but costs leverage when you need a coalition.",
+          chapters: "Chapter 4 (Social Anchor), Chapter 6 (Never Take It Personally), Chapter 13 (Avoid Being Used)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Sovereign">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M16 108c1-22 14-33 44-33s43 11 44 33" fill="#0b0b0d" stroke="#f4f1ea" stroke-width="1.8"/>
+          <path d="M40 77l20 30 20-30" fill="#f4f1ea"/>
+          <path d="M56 79h8l-2 22h-4z" fill="#0b0b0d"/>
+          <path d="M74 82l8 6-6 12" stroke="#c81e1e" stroke-width="2.2" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="53" rx="17" ry="19" fill="#f4f1ea"/>
+          <path d="M44 47l13 2M76 47l-13 2" stroke="#0b0b0d" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="52" cy="53" r="2.1" fill="#0b0b0d"/>
+          <circle cx="68" cy="53" r="2.1" fill="#0b0b0d"/>
+          <path d="M53 63c4-2.2 10-2.2 14 0" fill="#0b0b0d"/>
+          <line x1="53" y1="70" x2="67" y2="70" stroke="#0b0b0d" stroke-width="2" stroke-linecap="round"/>
+          <path d="M32 37h56" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M40 37c0-16 9-24 20-24s20 8 20 24" fill="#0b0b0d" stroke="#f4f1ea" stroke-width="1.2"/>
+          <path d="M40 34h40" stroke="#c81e1e" stroke-width="2.5"/>
+        </svg>`
+      },
+      observator: {
+        ro: {
+          name: "Observatorul",
+          short: "Simți fisurile dintre cuvinte și fapte înaintea restului sălii.",
+          kills: "Judecată ascuțită a caracterului, citirea vântului cultural și detectarea semnalelor false.",
+          shadows: "Supraanaliza și tendința de a lua loviturile personal.",
+          reversal: "Dacă rămâi doar în tribune, alții îți ocupă arena.",
+          chapters: "Capitolul 1 (Jocul este bolnav), Capitolul 15 (Judecata caracterului), Capitolul 17 (Jocul se schimbă constant)."
+        },
+        en: {
+          name: "The Observer",
+          short: "You catch gaps between words and actions before the rest of the room.",
+          kills: "Sharp character reads, wind-reading, and spotting performative status.",
+          shadows: "Overanalysis and taking ring blows personally.",
+          reversal: "Staying in the stands too long lets others claim your arena.",
+          chapters: "Chapter 1 (The Game Is Sick), Chapter 15 (Judging Character), Chapter 17 (The Game Shifts)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Observer">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M22 108c2-17 14-27 38-27s36 10 38 27" fill="#f4f1ea"/>
+          <path d="M55 81l5 25 5-25" fill="#0b0b0d"/>
+          <ellipse cx="58" cy="56" rx="17" ry="19" fill="#f4f1ea"/>
+          <path d="M43 50c4-3 9-3 12 0M62 50c4-3 8-3 12 0" stroke="#0b0b0d" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="50" cy="55" r="2.2" fill="#0b0b0d"/>
+          <circle cx="67" cy="55" r="2.2" fill="#0b0b0d"/>
+          <circle cx="67" cy="55" r="7" stroke="#c81e1e" stroke-width="1.8"/>
+          <path d="M51 65c3.5-2.2 9.5-2.2 13 0" fill="#0b0b0d"/>
+          <path d="M31 41l54-9" stroke="#0b0b0d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M38 39c0-15 8-23 19-24 11-1 19 6 21 20" fill="#0b0b0d"/>
+          <path d="M38 36l42-7" stroke="#c81e1e" stroke-width="2"/>
+          <path d="M44 74c3 11 9 18 17 20" stroke="#0b0b0d" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="62" cy="94" r="3" fill="#c81e1e"/>
+        </svg>`
+      },
+      giver: {
+        ro: {
+          name: "Fantoma",
+          short: "Depui primul valoare și construiești alianțe care rezistă la furtună.",
+          kills: "Conturi mari de bunăvoință, atragerea mentorilor reali și loialitate profundă.",
+          shadows: "Empatia nefiltrată te expune Takerilor și Matcherilor cinici.",
+          reversal: "Fără limite și Dinte pentru Dinte, ajungi epuizat de propriul cerc.",
+          chapters: "Capitolul 9 (Tipuri de jucători), Capitolul 12 (Ce ai făcut pentru mine), Capitolul 20 (Dinte pentru dinte)."
+        },
+        en: {
+          name: "The Ghost",
+          short: "You deposit value first and compound coalitions that outlast storms.",
+          kills: "Large goodwill reserves, attracting real mentors, and durable loyalty.",
+          shadows: "Unfiltered empathy makes you a mark for Takers and cynical Matchers.",
+          reversal: "Without boundaries and Tit for Tat, your own circle drains you.",
+          chapters: "Chapter 9 (Player Types), Chapter 12 (What Have You Done for Me), Chapter 20 (Tit for Tat)."
+        },
+        svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Ghost">
+          <rect x="2" y="2" width="116" height="116" fill="#0b0b0d" stroke="#2a2825"/>
+          <path d="M18 108c4-22 18-32 42-32s38 10 42 32" fill="#2a2825"/>
+          <path d="M36 74l24 14 24-14" stroke="#f4f1ea" stroke-width="5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="54" rx="16" ry="19" fill="#f4f1ea"/>
+          <path d="M46 49c3-2.5 8-2.5 11 0M63 49c3-2.5 8-2.5 11 0" stroke="#0b0b0d" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="52" cy="54" r="2" fill="#0b0b0d"/>
+          <circle cx="68" cy="54" r="2" fill="#0b0b0d"/>
+          <path d="M54 63c3.5-2 8.5-2 12 0" fill="#0b0b0d"/>
+          <path d="M34 38h52" stroke="#0b0b0d" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M42 38c0-15 8-22 18-22s18 7 18 22" fill="#0b0b0d"/>
+          <path d="M48 86c-12 8-22 14-34 18" stroke="#c81e1e" stroke-width="1.8" stroke-dasharray="3 3"/>
+          <path d="M72 86c12 8 22 14 34 18" stroke="#c81e1e" stroke-width="1.8" stroke-dasharray="3 3"/>
+          <circle cx="14" cy="104" r="2.2" fill="#c81e1e"/>
+        </svg>`
+      }
+    };
+
+    // 8 distinct scenarios for the L.A. Noire 8-bit game
+    const SCENARIOS = [
+      {
+        id: "office_politics",
+        art: `  .-------------------.\n  |  BOARDROOM / OPS  |\n  |  [M]  (YOU)  [M]  |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: puterea reală stă în alianțe, nu doar în KPI-uri.",
+          text: "Ops Manager: KPI-urile tale sunt impecabile, dar middle managerii cer mutarea ta de pe proiect. Cum joci?",
+          choices: [
+            { k: "A", label: "Prezinți un deck de 30 de slide-uri cu cifre brute.", ok: false, rep: -6, ten: 12, msg: "Munca bună singură nu oprește o coaliție ostilă (Cap. 1)." },
+            { k: "B", label: "Îi acuzi deschis în ședință de jocuri politice.", ok: false, rep: -12, ten: 22, msg: "Agresiunea ostilă le întărește coeziunea împotriva ta (Cap. 20)." },
+            { k: "C", label: "Aliniezi 1-la-1 decidentul și rezolvi o durere reală a unui manager-cheie.", ok: true, rep: 12, ten: -6, msg: "Ai schimbat coaliția înainte de vot. Joc curat." }
+          ]
+        },
+        en: {
+          hint: "Hint: coalitions beat raw deliverables when politics are active.",
+          text: "Ops Manager: Your metrics are spotless, yet middle managers want you off the project. Your move?",
+          choices: [
+            { k: "A", label: "Drop a 30-slide deck proving your output is highest.", ok: false, rep: -6, ten: 12, msg: "Output alone rarely stops a coordinated push (Ch. 1)." },
+            { k: "B", label: "Call out their office politics publicly in the meeting.", ok: false, rep: -12, ten: 22, msg: "Hostile aggression bonds them against you (Ch. 20)." },
+            { k: "C", label: "Align 1-on-1 with the sponsor and solve a key manager's bottleneck.", ok: true, rep: 12, ten: -6, msg: "You rewired the room before the vote." }
+          ]
+        }
+      },
+      {
+        id: "new_classmate",
+        art: `  .-------------------.\n  |  COURTYARD TEST   |\n  |  O  O   ->   o    |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: nici submisivitate, nici escaladare inutilă.",
+          text: "Ești colegul nou. Liderul grupului aruncă o ironie tăioasă în fața tuturor ca să îți testeze pragul.",
+          choices: [
+            { k: "A", label: "Răspunzi scurt, calm, cu umor sec, și muți discuția.", ok: true, rep: 10, ten: -4, msg: "Dinte pentru dinte calibrat: arăți că nu ești pradă (Cap. 20)." },
+            { k: "B", label: "Râzi forțat și te scuzi că ești nou.", ok: false, rep: -8, ten: 10, msg: "Semnal de pradă ușoară. Testele vor escalada." },
+            { k: "C", label: "Îl umilești înapoi în fața clasei.", ok: false, rep: -10, ten: 20, msg: "Ai câștigat un minut, dar ai creat un dușman permanent." }
+          ]
+        },
+        en: {
+          hint: "Hint: neither submission nor unnecessary escalation.",
+          text: "You are the new classmate. The group ringleader drops a sharp jab to test your threshold.",
+          choices: [
+            { k: "A", label: "Answer briefly with dry humor, then pivot cleanly.", ok: true, rep: 10, ten: -4, msg: "Calibrated Tit for Tat: not prey, not reckless (Ch. 20)." },
+            { k: "B", label: "Laugh it off and apologize for being new.", ok: false, rep: -8, ten: 10, msg: "Easy-mark signal. Tests will intensify." },
+            { k: "C", label: "Humiliate them back in front of the room.", ok: false, rep: -10, ten: 20, msg: "Short thrill, permanent rival." }
+          ]
+        }
+      },
+      {
+        id: "mentor_approach",
+        art: `  .-------------------.\n  |  MENTOR OFFICE    |\n  |      [ V ]        |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: mentorii răspund la a fi observați, nu la a fi rugați.",
+          text: "Ai 2 minute cu un veteran respectat din domeniu, fără conflict de interese cu tine.",
+          choices: [
+            { k: "A", label: "Îl întrebi direct dacă vrea să îți fie mentor.", ok: false, rep: -4, ten: 8, msg: "Cererea prematură pune presiune fără dovadă (Cap. 5)." },
+            { k: "B", label: "Îi lași o notă scurtă cu o muncă neglamuroasă rezolvată pentru arena lui.", ok: true, rep: 12, ten: -5, msg: "Depozit curat de valoare înainte de orice cerere (Cap. 12)." },
+            { k: "C", label: "Îi ceri o recomandare pe LinkedIn.", ok: false, rep: -7, ten: 6, msg: "Extracție la rece. Te încadrezi la Taker." }
+          ]
+        },
+        en: {
+          hint: "Hint: mentors respond to being noticed, not asked.",
+          text: "You have 2 minutes with a retired veteran in your arena who is not your competitor.",
+          choices: [
+            { k: "A", label: "Ask directly if they will be your mentor.", ok: false, rep: -4, ten: 8, msg: "Premature ask with zero proof of work (Ch. 5)." },
+            { k: "B", label: "Share concise, unglamorous legwork already done for their arena.", ok: true, rep: 12, ten: -5, msg: "Clean goodwill deposit before asking (Ch. 12)." },
+            { k: "C", label: "Pitch a LinkedIn endorsement right away.", ok: false, rep: -7, ten: 6, msg: "Cold extraction reads as Taker behavior." }
+          ]
+        }
+      },
+      {
+        id: "negotiation",
+        art: `  .-------------------.\n  |  TABLE / DEAL     |\n  |  [A]   |   [B]    |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: neutralitatea la detalii mici păstrează pârghia.",
+          text: "În negocieri, partea cealaltă forțează o concesie minoră de formă ca să pară că a câștigat.",
+          choices: [
+            { k: "A", label: "Cedezi neutru punctul minor și ții linia pe clauzele critice.", ok: true, rep: 9, ten: -4, msg: "Detașare de boxeur: nu iei forma personal (Cap. 6)." },
+            { k: "B", label: "Intri în defensivă și blochezi tot acordul.", ok: false, rep: -8, ten: 16, msg: "Ego-ul a costat masa." },
+            { k: "C", label: "Cedezi și clauza de buget ca să termini repede.", ok: false, rep: -10, ten: 8, msg: "Ai cumpărat viteză cu valoare reală." }
+          ]
+        },
+        en: {
+          hint: "Hint: clean neutrality on minor optics preserves leverage.",
+          text: "Mid-deal, the other side pushes a minor optics concession so they can claim a win.",
+          choices: [
+            { k: "A", label: "Concede the minor point neutrally and hold core terms.", ok: true, rep: 9, ten: -4, msg: "Ring detachment: optics do not move you (Ch. 6)." },
+            { k: "B", label: "Get defensive and stall the whole contract.", ok: false, rep: -8, ten: 16, msg: "Ego just blew up the room." },
+            { k: "C", label: "Give up budget terms just to end the call.", ok: false, rep: -10, ten: 8, msg: "You traded real leverage for speed." }
+          ]
+        }
+      },
+      {
+        id: "public_credit",
+        art: `  .-------------------.\n  |  STAGE / TOWNHALL |\n  |     *SPOTLIGHT*   |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: casa de sticlă pedepsește lăudăroșenia zgomotoasă.",
+          text: "Pe scenă, un partener ia creditul pentru o parte din munca echipei tale. Audiența privește.",
+          choices: [
+            { k: "A", label: "Ancorezi faptele calm și ridici contribuția echipei fără dramă.", ok: true, rep: 11, ten: 2, msg: "Autoritate fără aroganță (Cap. Bonus - Casa de sticlă)." },
+            { k: "B", label: "Îl contrazici tăios la microfon.", ok: false, rep: -9, ten: 24, msg: "Spectacolul de conflict a eclipsat mesajul." },
+            { k: "C", label: "Taci complet și te retragi din proiect.", ok: false, rep: -11, ten: 10, msg: "Ai cedat narațiunea integral." }
+          ]
+        },
+        en: {
+          hint: "Hint: glass houses punish loud self-congratulation.",
+          text: "On stage, a partner claims credit for part of your team's work while the room watches.",
+          choices: [
+            { k: "A", label: "Anchor the facts calmly and credit the team without drama.", ok: true, rep: 11, ten: 2, msg: "Status without brittle noise (Bonus Ch. - Glass House)." },
+            { k: "B", label: "Snap back at the mic to expose them.", ok: false, rep: -9, ten: 24, msg: "The spectacle eclipsed your substance." },
+            { k: "C", label: "Stay silent and quietly exit the workstream.", ok: false, rep: -11, ten: 10, msg: "You handed over the narrative." }
+          ]
+        }
+      },
+      {
+        id: "gossip_rumor",
+        art: `  .-------------------.\n  |  HALLWAY / CHAT   |\n  |  ?  <-  [RUMOR] |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: verifică alinierea, nu contagiunea.",
+          text: "Un coleg îți livrează un zvon toxic despre un aliat, așteptând să îl validezi.",
+          choices: [
+            { k: "A", label: "Rămâi neutru, nu amplifici și verifici faptele direct.", ok: true, rep: 8, ten: -5, msg: "Imunitate la contagiune și judecată curată (Cap. 15)." },
+            { k: "B", label: "Adaugi propria bănuială ca să pari informat.", ok: false, rep: -10, ten: 14, msg: "Ai devenit canalul zvonului." },
+            { k: "C", label: "Îi faci morală despre bârfă.", ok: false, rep: -6, ten: 12, msg: "Ai rupt raportul fără să câștigi informație." }
+          ]
+        },
+        en: {
+          hint: "Hint: test alignment, not contagion.",
+          text: "A peer feeds you a toxic rumor about an ally, waiting for you to co-sign it.",
+          choices: [
+            { k: "A", label: "Stay neutral, do not amplify, and verify directly.", ok: true, rep: 8, ten: -5, msg: "Contagion resistance and clean character read (Ch. 15)." },
+            { k: "B", label: "Add your own suspicion to look plugged in.", ok: false, rep: -10, ten: 14, msg: "You became the rumor's carrier." },
+            { k: "C", label: "Lecture them on gossip ethics.", ok: false, rep: -6, ten: 12, msg: "Burned rapport with zero intelligence gained." }
+          ]
+        }
+      },
+      {
+        id: "pr_crisis",
+        art: `  .-------------------.\n  |  WIRE / PRESS     |\n  |   [ ! ]  [ ! ]    |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: claritatea și asumarea reduc zgomotul.",
+          text: "O eroare minoră a produsului tău devine subiect de discuție pe social media.",
+          choices: [
+            { k: "A", label: "Clarifici scurt, repari concret și arăți dovada.", ok: true, rep: 10, ten: -6, msg: "Încrederea crește când acțiunea confirmă vorba." },
+            { k: "B", label: "Ștergi comentariile și blochezi criticii.", ok: false, rep: -14, ten: 20, msg: "Efectul Streisand îți dublează expunerea." },
+            { k: "C", label: "Dau vina pe clienți că nu au citit manualul.", ok: false, rep: -16, ten: 25, msg: "Pierdere severă de legitimitate." }
+          ]
+        },
+        en: {
+          hint: "Hint: clarity and ownership shrink noise.",
+          text: "A minor product flaw catches heat online before noon.",
+          choices: [
+            { k: "A", label: "State the fix plainly and publish verifiable proof.", ok: true, rep: 10, ten: -6, msg: "Actions aligned with words rebuild trust fast." },
+            { k: "B", label: "Delete threads and block critics.", ok: false, rep: -14, ten: 20, msg: "Streisand effect amplifies the backlash." },
+            { k: "C", label: "Blame users for not reading the docs.", ok: false, rep: -16, ten: 25, msg: "Severe legitimacy hit." }
+          ]
+        }
+      },
+      {
+        id: "boundary_setting",
+        art: `  .-------------------.\n  |  BOUNDARY LINE    |\n  |  (YOU)  |  [T]    |\n  '-------------------'`,
+        ro: {
+          hint: "Hint: limitele clare opresc Takerii fără teatru.",
+          text: "Un Taker recurent îți cere din nou un favor mare, invocând urgența.",
+          choices: [
+            { k: "A", label: "Refuzi calm, fără scuze lungi, și tai accesul la resurse.", ok: true, rep: 9, ten: -7, msg: "Grădina rămâne curată fără spectacol (Cap. 13)." },
+            { k: "B", label: "Accepți din nou ca să eviți nemulțumirea lui.", ok: false, rep: -9, ten: 14, msg: "Ai finanțat încă o rundă de extracție." },
+            { k: "C", label: "Îi trimiți un mesaj lung în care îi reproșezi trecutul.", ok: false, rep: -5, ten: 15, msg: "I-ai dat muniție emoțională." }
+          ]
+        },
+        en: {
+          hint: "Hint: quiet boundaries stop Takers without theater.",
+          text: "A repeat Taker asks for another heavy favor under fabricated urgency.",
+          choices: [
+            { k: "A", label: "Decline calmly with no over-explaining and cut access.", ok: true, rep: 9, ten: -7, msg: "Garden pruned without drama (Ch. 13)." },
+            { k: "B", label: "Say yes once more to avoid friction.", ok: false, rep: -9, ten: 14, msg: "You subsidized another extraction cycle." },
+            { k: "C", label: "Send a long essay listing past grievances.", ok: false, rep: -5, ten: 15, msg: "You handed them emotional leverage." }
+          ]
+        }
+      }
+    ];
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("btn-ro").classList.toggle("active", lang === "ro");
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      applyCopy();
+      if (currentArchetypeKey) {
+        renderArchetypeResult(currentArchetypeKey);
+      }
+      renderScenario();
+    }
+
+    function applyCopy() {
+      const t = I18N[currentLang];
+      document.getElementById("brand-title").innerHTML = t.brandHtml;
+      document.getElementById("tab-btn-test").textContent = t.tabTest;
+      document.getElementById("tab-btn-game").textContent = t.tabGame;
+
+      const pill = document.getElementById("header-archetype-pill");
+      if (currentArchetypeKey) {
+        const archName = ARCHETYPES[currentArchetypeKey][currentLang].name;
+        pill.innerHTML = `${t.archetypePrefix}: <strong>${archName}</strong>`;
+      } else {
+        pill.textContent = t.noArchetype;
+      }
+
+      document.getElementById("intro-eyebrow").textContent = t.introEyebrow;
+      document.getElementById("intro-title").textContent = t.introTitle;
+      document.getElementById("intro-copy").textContent = t.introCopy;
+      document.getElementById("start-quiz-btn").textContent = t.startQuiz;
+      document.getElementById("preview-game-btn").textContent = t.previewGame;
+
+      document.getElementById("lbl-low").textContent = t.low;
+      document.getElementById("lbl-mid").textContent = t.mid;
+      document.getElementById("lbl-high").textContent = t.high;
+
+      document.getElementById("res-eyebrow").textContent = t.resEyebrow;
+      document.getElementById("gate-eyebrow").textContent = t.gateEyebrow;
+      document.getElementById("gate-title").textContent = t.gateTitle;
+      document.getElementById("gate-copy").textContent = t.gateCopy;
+      document.getElementById("lead-name").placeholder = t.namePlaceholder;
+      document.getElementById("lead-email").placeholder = t.emailPlaceholder;
+      document.getElementById("lead-role").placeholder = t.rolePlaceholder;
+
+      const arenaSel = document.getElementById("lead-arena");
+      const prevArena = arenaSel.value;
+      arenaSel.innerHTML = t.arenaOptions
+        .map(([val, label]) => `<option value="${val}">${label}</option>`)
+        .join("");
+      arenaSel.value = prevArena;
+
+      document.getElementById("lead-consent-text").textContent = t.consent;
+      document.getElementById("unlock-btn").textContent = t.unlockBtn;
+
+      document.getElementById("lbl-kills").textContent = t.lblKills;
+      document.getElementById("lbl-shadows").textContent = t.lblShadows;
+      document.getElementById("lbl-reversal").textContent = t.lblReversal;
+      document.getElementById("lbl-chapters").textContent = t.lblChapters;
+      document.getElementById("copy-summary-btn").textContent = t.copySummary;
+      document.getElementById("to-game-btn").textContent = t.toGame;
+      document.getElementById("retake-btn").textContent = t.retake;
+
+      document.getElementById("noir-case-label").textContent = t.caseLabel;
+      document.getElementById("lbl-rep").textContent = t.lblRep;
+      document.getElementById("lbl-tension").textContent = t.lblTension;
+      document.getElementById("lbl-score").textContent = t.lblScore;
+      document.getElementById("noir-next-btn").textContent = t.nextScenario;
+      document.getElementById("noir-reset-btn").textContent = t.resetDeck;
+
+      document.getElementById("footer-copy").textContent = t.footerCopy;
+      document.getElementById("github-modal-btn").textContent = t.githubBtn;
+      document.getElementById("modal-title").textContent = t.modalTitle;
+      document.getElementById("modal-body").textContent = t.modalBody;
+      document.getElementById("modal-note").textContent = t.modalNote;
+      document.getElementById("modal-close-btn").textContent = t.modalClose;
+
+      if (document.getElementById("test-quiz").style.display !== "none") {
+        renderQuestion();
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + tab).classList.add("active");
+      document.getElementById("tab-btn-" + tab).classList.add("active");
+      if (tab === "game" && deckQueue.length === 0) {
+        resetDeck();
+      }
+    }
+
+    function startQuiz() {
+      currentQ = 0;
+      oceanScores = { O: 0, C: 0, E: 0, A: 0, N: 0 };
+      dossierUnlocked = false;
+      document.getElementById("test-intro").style.display = "none";
+      document.getElementById("test-result").style.display = "none";
+      document.getElementById("test-quiz").style.display = "block";
+      document.getElementById("lead-gate").style.display = "block";
+      document.getElementById("full-dossier").classList.remove("unlocked");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const t = I18N[currentLang];
+      const q = QUESTIONS[currentQ];
+      document.getElementById("quiz-progress").style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
+      document.getElementById("q-counter").textContent = t.qCounter(currentQ + 1, QUESTIONS.length);
+      document.getElementById("q-text").textContent = q[currentLang];
+    }
+
+    function answerQuestion(val) {
+      const q = QUESTIONS[currentQ];
+      oceanScores[q.t] += val;
+      currentQ++;
+      if (currentQ < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        document.getElementById("quiz-progress").style.width = "100%";
+        currentArchetypeKey = computeArchetypeKey();
+        document.getElementById("test-quiz").style.display = "none";
+        document.getElementById("test-result").style.display = "block";
+        applyCopy();
+        renderArchetypeResult(currentArchetypeKey);
+      }
+    }
+
+    function computeArchetypeKey() {
+      const { O, C, E, A, N } = oceanScores;
+      if (N >= 11) return "observator";
+      if (C >= 12 && O >= 10) return "strateg";
+      if (E >= 12 && A >= 10) return "conector";
+      if (O >= 12) return "cameleon";
+      if (A >= 12) return "giver";
+      return "lup";
+    }
+
+    function renderArchetypeResult(key) {
+      const arch = ARCHETYPES[key];
+      const copy = arch[currentLang];
+      const labels = I18N[currentLang].oceanLabels;
+
+      document.getElementById("res-chaplin").innerHTML = arch.svg;
+      document.getElementById("res-name").textContent = copy.name;
+      document.getElementById("res-short").textContent = copy.short;
+      document.getElementById("res-kills").textContent = copy.kills;
+      document.getElementById("res-shadows").textContent = copy.shadows;
+      document.getElementById("res-reversal").textContent = copy.reversal;
+      document.getElementById("res-chapters").textContent = copy.chapters;
+
+      document.getElementById("ocean-bars").innerHTML = ["O", "C", "E", "A", "N"]
+        .map(k => {
+          const pct = Math.round((oceanScores[k] / 15) * 100);
+          return `
+            <div class="ocean-item">
+              <span>${labels[k]}</span>
+              <div class="ocean-bar-bg"><div class="ocean-bar-fill" style="width:${pct}%"></div></div>
+              <span style="text-align:right;">${pct}%</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (dossierUnlocked) {
+        document.getElementById("lead-gate").style.display = "none";
+        document.getElementById("full-dossier").classList.add("unlocked");
+      }
+    }
+
+    function unlockDossier(e) {
+      e.preventDefault();
+      const payload = {
+        lang: currentLang,
+        name: document.getElementById("lead-name").value.trim(),
+        email: document.getElementById("lead-email").value.trim(),
+        role: document.getElementById("lead-role").value.trim(),
+        arena: document.getElementById("lead-arena").value,
+        archetypeKey: currentArchetypeKey,
+        archetypeName: ARCHETYPES[currentArchetypeKey][currentLang].name,
+        oceanScores: { ...oceanScores },
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const storageKey = currentLang === "ro" ? "jocul_social_leads" : "social_game_leads";
+        const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        existing.push(payload);
+        localStorage.setItem(storageKey, JSON.stringify(existing));
+      } catch (err) {
+        // Storage fallback silent
+      }
+
+      if (LEAD_ENDPOINT) {
+        fetch(LEAD_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+
+      dossierUnlocked = true;
+      document.getElementById("lead-gate").style.display = "none";
+      document.getElementById("full-dossier").classList.add("unlocked");
+      renderScenario();
+    }
+
+    function copyResultSummary() {
+      if (!currentArchetypeKey) return;
+      const copy = ARCHETYPES[currentArchetypeKey][currentLang];
+      const text = currentLang === "ro"
+        ? `Jocul Social - Arhetip: ${copy.name}. Kill shots: ${copy.kills} Reversal: ${copy.reversal}`
+        : `The Social Game - Archetype: ${copy.name}. Kill shots: ${copy.kills} Reversal: ${copy.reversal}`;
+
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+
+      const banner = document.getElementById("share-banner");
+      banner.textContent = I18N[currentLang].copiedMsg;
+      banner.style.display = "block";
+    }
+
+    function resetQuiz() {
+      currentArchetypeKey = null;
+      dossierUnlocked = false;
+      applyCopy();
+      startQuiz();
+    }
+
+    // 8-Bit Deck Logic (Fisher-Yates shuffle, zero repeats per round)
+    function resetDeck() {
+      const indices = SCENARIOS.map((_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      deckQueue = indices;
+      deckIndex = 0;
+      noirScore = 0;
+      noirAnswered = 0;
+      reputation = 50;
+      tension = 20;
+      renderScenario();
+    }
+
+    function updateHud() {
+      document.getElementById("hud-rep").textContent = reputation;
+      document.getElementById("hud-tension").textContent = tension;
+      document.getElementById("hud-score").textContent = `${noirScore} / ${SCENARIOS.length}`;
+    }
+
+    function renderScenario() {
+      const t = I18N[currentLang];
+      updateHud();
+
+      if (deckIndex >= deckQueue.length) {
+        document.getElementById("noir-art").textContent = `  [ ${t.deckDoneTitle} ]`;
+        document.getElementById("noir-hint").textContent = "";
+        document.getElementById("noir-dialogue").textContent = t.deckDoneBody(noirScore, SCENARIOS.length, reputation);
+        document.getElementById("noir-choices").innerHTML = "";
+        document.getElementById("noir-verdict").style.display = "none";
+        document.getElementById("noir-next-btn").style.display = "none";
+        return;
+      }
+
+      const scenario = SCENARIOS[deckQueue[deckIndex]];
+      const sCopy = scenario[currentLang];
+
+      document.getElementById("noir-art").textContent = scenario.art;
+      const archNote = currentArchetypeKey
+        ? ` | ${ARCHETYPES[currentArchetypeKey][currentLang].name}`
+        : "";
+      document.getElementById("noir-hint").textContent = sCopy.hint + archNote;
+      document.getElementById("noir-verdict").style.display = "none";
+      document.getElementById("noir-next-btn").style.display = "none";
+
+      const dialogueEl = document.getElementById("noir-dialogue");
+      dialogueEl.textContent = "";
+      clearInterval(typewriterTimer);
+      let idx = 0;
+      typewriterTimer = setInterval(() => {
+        dialogueEl.textContent += sCopy.text.charAt(idx);
+        idx++;
+        if (idx >= sCopy.text.length) clearInterval(typewriterTimer);
+      }, 14);
+
+      document.getElementById("noir-choices").innerHTML = sCopy.choices
+        .map((c, cIdx) => `
+          <button type="button" class="choice-btn" onclick="pickChoice(${cIdx})">
+            <span class="choice-key">[${c.k}]</span>${c.label}
+          </button>
+        `)
+        .join("");
+    }
+
+    function pickChoice(choiceIdx) {
+      const t = I18N[currentLang];
+      const scenario = SCENARIOS[deckQueue[deckIndex]];
+      const choice = scenario[currentLang].choices[choiceIdx];
+
+      noirAnswered++;
+      if (choice.ok) noirScore++;
+      reputation = Math.max(0, Math.min(100, reputation + choice.rep));
+      tension = Math.max(0, Math.min(100, tension + choice.ten));
+      updateHud();
+
+      document.querySelectorAll(".choice-btn").forEach(b => (b.disabled = true));
+      const verdict = document.getElementById("noir-verdict");
+      verdict.style.display = "block";
+      verdict.innerHTML = `<strong style="color:${choice.ok ? "var(--bone)" : "var(--red)"}">${choice.ok ? t.verdictOk : t.verdictBad}</strong><br>${choice.msg}`;
+      document.getElementById("noir-next-btn").style.display = "inline-block";
+    }
+
+    function nextScenario() {
+      deckIndex++;
+      renderScenario();
+    }
+
+    function toggleGithubModal(open) {
+      document.getElementById("github-modal").classList.toggle("open", open);
+    }
+
+    // Initial boot
+    applyCopy();
+    resetDeck();
+  </script>
+</body>
+</html>
