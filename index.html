@@ -1,3 +1,18 @@
+const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzIKdGVz9t0ZpdwJyNYJN0nh402dznwA9pKOgg5DXF4iUoVYcOOh0hVcjpw2W_B9gHU/exec";
+
+fetch(SHEET_WEBHOOK_URL, {
+  method: "POST",
+  mode: "no-cors",
+  keepalive: true,
+  headers: { "Content-Type": "text/plain;charset=utf-8" },
+  body: JSON.stringify({
+    lang: currentLang || "ro",
+    name: nameValue,
+    email: emailValue,
+    occupation: occupationValue,
+    archetype: archetypeValue
+  })
+});
 <!DOCTYPE html>
 <html lang="ro">
 <head>
