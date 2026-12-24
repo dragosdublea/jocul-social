@@ -662,6 +662,92 @@
       display: none;
     }
 
+    /* Buy tab */
+    .buy-tagline {
+      color: var(--muted);
+      font-size: 17px;
+      font-style: italic;
+      margin-bottom: 22px;
+    }
+
+    .buy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .buy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .buy-book {
+      margin: 0;
+    }
+
+    .buy-book img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .buy-desc {
+      font-size: 17px;
+      color: var(--bone);
+      margin-bottom: 22px;
+    }
+
+    .buy-cta {
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .buy-note {
+      display: none;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .buy-author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .buy-author img {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      object-fit: cover;
+      object-position: 50% 32%;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      filter: grayscale(1);
+    }
+
+    .buy-author-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--bone);
+    }
+
+    .buy-author-line {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
     /* Footer & Modal */
     footer {
       border-top: 1px solid var(--border);
@@ -741,6 +827,7 @@
           <div class="nav-tabs">
             <button type="button" class="tab-btn active" id="tab-btn-test" onclick="switchTab('test')"></button>
             <button type="button" class="tab-btn" id="tab-btn-game" onclick="switchTab('game')"></button>
+            <button type="button" class="tab-btn" id="tab-btn-buy" onclick="switchTab('buy')"></button>
           </div>
           <div class="archetype-pill" id="header-archetype-pill"></div>
         </div>
@@ -865,6 +952,32 @@
           </div>
         </div>
       </section>
+
+      <!-- BUY PANEL -->
+      <section id="panel-buy" class="panel">
+        <div class="card">
+          <div class="eyebrow" id="buy-eyebrow"></div>
+          <h2 id="buy-title"></h2>
+          <p class="buy-tagline" id="buy-tagline"></p>
+          <div class="buy-grid">
+            <figure class="buy-book">
+              <img id="buy-book-img" src="jocul-social-carte.jpg" width="864" height="1152" loading="lazy" alt="">
+            </figure>
+            <div class="buy-info">
+              <p class="buy-desc" id="buy-desc"></p>
+              <a class="btn-red buy-cta" id="buy-btn" href="#" target="_blank" rel="noopener"></a>
+              <div class="buy-note" id="buy-note"></div>
+              <div class="buy-author">
+                <img id="buy-author-img" src="dragos-dublea.jpg" width="72" height="72" loading="lazy" alt="">
+                <div>
+                  <div class="buy-author-name">Dragoș Dublea</div>
+                  <div class="buy-author-line" id="buy-author-line"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -894,6 +1007,9 @@
     // Google Sheets (Apps Script web app): every unlocked dossier is appended as a new row
     const SHEETS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyHgMcfACcUDMEZspyBP10XHOIuH0z5fqVlp8qpia5yXf6VtLMUYMILm1pA2ILA9oHk/exec";
 
+    // Marketplace link for the "Buy" tab. Paste the store URL here when it is ready.
+    const BUY_URL = "";
+
     let currentLang = "ro";
     let currentQ = 0;
     let oceanScores = { O: 0, C: 0, E: 0, A: 0, N: 0 };
@@ -914,6 +1030,16 @@
         brandHtml: 'JOCUL <span>SOCIAL</span>',
         tabTest: "1. Testul Big Five",
         tabGame: "2. Arena 8-Bit (Noir)",
+        tabBuy: "3. Cumpără Jocul Social",
+        buyEyebrow: "Cartea",
+        buyTitle: "Cumpără Jocul Social",
+        buyTagline: "Un ghid de supraviețuire al jocului în care te-ai născut.",
+        buyDesc: "Societatea este o cutie Skinner uriașă și joci în ea indiferent dacă îi cunoști regulile sau nu. Jocul Social ți le arată, capitol cu capitol, iar aproape fiecare capitol se încheie cu o Misiune pe care o aplici în viața reală. Nu e teorie de citit, e un manual de jucat.",
+        buyBtn: "Cumpără cartea",
+        buyNote: "Linkul către magazin va fi adăugat în curând.",
+        buyAuthorLine: "Scrie despre psihologia puterii, comportamentul social și deciziile sub presiune.",
+        buyAltBook: "Coperta și spatele cărții Jocul Social, de Dragoș Dublea, pe un birou de lemn",
+        buyAltAuthor: "Dragoș Dublea, autorul cărții",
         noArchetype: "Arhetip: necalculat",
         archetypePrefix: "Arhetip",
         introEyebrow: "Diagnostic Big Five (OCEAN)",
@@ -978,6 +1104,16 @@
         brandHtml: 'THE <span>SOCIAL GAME</span>',
         tabTest: "1. Big Five Test",
         tabGame: "2. 8-Bit Arena (Noir)",
+        tabBuy: "3. Buy The Social Game",
+        buyEyebrow: "The Book",
+        buyTitle: "Buy The Social Game",
+        buyTagline: "A survival guide to the game you were born into.",
+        buyDesc: "Society is a giant Skinner box, and you play in it whether you know its rules or not. The Social Game lays them out chapter by chapter, and nearly every chapter ends with a Mission you apply in real life. Not theory to read, a handbook to play.",
+        buyBtn: "Buy the book",
+        buyNote: "The store link is coming soon.",
+        buyAuthorLine: "Writes about the psychology of power, social behavior, and decisions under pressure.",
+        buyAltBook: "Front and back cover of The Social Game by Dragoș Dublea on a wooden desk",
+        buyAltAuthor: "Dragoș Dublea, author of the book",
         noArchetype: "Archetype: uncalculated",
         archetypePrefix: "Archetype",
         introEyebrow: "Big Five (OCEAN) Diagnostic",
@@ -1527,6 +1663,16 @@
       document.getElementById("brand-title").innerHTML = t.brandHtml;
       document.getElementById("tab-btn-test").textContent = t.tabTest;
       document.getElementById("tab-btn-game").textContent = t.tabGame;
+      document.getElementById("tab-btn-buy").textContent = t.tabBuy;
+      document.getElementById("buy-eyebrow").textContent = t.buyEyebrow;
+      document.getElementById("buy-title").textContent = t.buyTitle;
+      document.getElementById("buy-tagline").textContent = t.buyTagline;
+      document.getElementById("buy-desc").textContent = t.buyDesc;
+      document.getElementById("buy-btn").textContent = t.buyBtn;
+      document.getElementById("buy-note").textContent = t.buyNote;
+      document.getElementById("buy-author-line").textContent = t.buyAuthorLine;
+      document.getElementById("buy-book-img").alt = t.buyAltBook;
+      document.getElementById("buy-author-img").alt = t.buyAltAuthor;
 
       const pill = document.getElementById("header-archetype-pill");
       if (currentArchetypeKey) {
@@ -1878,9 +2024,24 @@
       document.getElementById("github-modal").classList.toggle("open", open);
     }
 
+    // Buy button: live link when BUY_URL is set, otherwise a "coming soon" note
+    function setupBuyButton() {
+      const btn = document.getElementById("buy-btn");
+      if (BUY_URL) {
+        btn.href = BUY_URL;
+      } else {
+        btn.removeAttribute("target");
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          document.getElementById("buy-note").style.display = "block";
+        });
+      }
+    }
+
     // Initial boot
     applyCopy();
     resetDeck();
+    setupBuyButton();
   </script>
 </body>
 </html>
