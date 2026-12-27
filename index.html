@@ -377,6 +377,20 @@
       transform: translateY(-1px);
     }
 
+    @media (hover: none) {
+      .likert-btn:hover {
+        border-color: var(--border);
+        background: var(--surface-2);
+        transform: none;
+      }
+    }
+
+    .likert-grid.no-hover .likert-btn:hover {
+      border-color: var(--border);
+      background: var(--surface-2);
+      transform: none;
+    }
+
     .likert-labels {
       display: flex;
       justify-content: space-between;
@@ -1774,7 +1788,27 @@
       document.getElementById("q-text").textContent = q[currentLang];
     }
 
+    // After an answer, clear any leftover highlight on the reused buttons until the pointer really moves
+    let hoverLockHandler = null;
+    function lockLikertHover() {
+      const grid = document.querySelector(".likert-grid");
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      grid.classList.add("no-hover");
+      if (hoverLockHandler) window.removeEventListener("mousemove", hoverLockHandler);
+      let sx = null, sy = null;
+      hoverLockHandler = function (ev) {
+        if (sx === null) { sx = ev.clientX; sy = ev.clientY; return; }
+        if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) {
+          grid.classList.remove("no-hover");
+          window.removeEventListener("mousemove", hoverLockHandler);
+          hoverLockHandler = null;
+        }
+      };
+      window.addEventListener("mousemove", hoverLockHandler);
+    }
+
     function answerQuestion(val) {
+      lockLikertHover();
       const q = QUESTIONS[currentQ];
       oceanScores[q.t] += val;
       currentQ++;
